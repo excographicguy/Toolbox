@@ -29,3 +29,32 @@
 .small {
   font-size: 0.75rem;
 }
+
+.navBar {
+  display: flex;
+  flex-direction: column;
+  justify-content: start;
+  column-gap: 1px;
+  position: fixed; /* Stay in place */
+  z-index: 1;
+  top: 0;
+  background-color: #ffb300;
+  height: 100vw;
+  width: 60px;
+}
+
+.spaceTest {
+  height: 90000px;
+  width: 10px;
+}
+
+h1 {
+  margin: 0;
+}
+
+.icon {
+  width: 30px;
+  height: 30px;
+  margin-left: auto;
+  margin-right: auto;
+}
