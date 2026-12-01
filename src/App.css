@@ -1,25 +1,27 @@
 .App {
   text-align: center;
-}
-
-.App-logo {
-  height: 40vmin;
-  pointer-events: none;
-}
-
-.App-header {
-  background-color: #282c34;
   min-height: 100vh;
   display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  font-size: calc(10px + 2vmin);
-  color: white;
+  flex-direction: row;
+
+  background-image: url('icons/Red Goober.png');
+  background-repeat: repeat; /* Default behavior, optional to write */
+  background-size: 100px 100px;
 }
 
-.App-link {
-  color: #61dafb;
+.content {
+  margin-left: 80px;
+  margin-right: 20px;
+  width: 100%;
+
+}
+
+.content2 {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin-left: auto;
+  margin-right: auto;
 }
 
 .heart {
@@ -28,4 +30,66 @@
 
 .small {
   font-size: 0.75rem;
+}
+
+.navBar {
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: start;
+  column-gap: 1px;
+  position: fixed; /* Stay in place */
+  top: 0;
+  background-color: #ffb300;
+  height: 100vw;
+  width: 60px;
+}
+
+.spaceTest {
+  height: 90000px;
+  width: 10px;
+}
+
+h1 {
+  margin: 0;
+}
+
+.icon {
+  width: 30px;
+  height: 30px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.titleCards {
+  margin-left: auto;
+  margin-right: auto;
+  display: flex;
+  flex-direction: Column;
+  gap: 8px;
+}
+
+.titleCardRow {
+  display: flex;
+  flex-direction: row;
+  column-gap: 8px;
+}
+
+.cardBackground {
+  display: flex;
+  justify-content: center;
+  margin-left: auto;
+  margin-right: auto;
+  width: 230px;
+  height: 155px;
+  border-radius: 10px;
+  background-color: black;
+}
+
+.cardImage {
+  margin-top: 8px;
+  width: 200px;
+  height: 100px;
+  border-radius: 3px;
+  background-color: green;
 }
