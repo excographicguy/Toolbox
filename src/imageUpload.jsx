@@ -1,20 +1,50 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
-function ImageUploadBox() {
+const imageTypes = {
+  'image/avif': 'avif',
+  'image/gif': 'gif',
+  'image/jpeg': 'jpg',
+  'image/png': 'png',
+  'image/webp': 'webp',
+};
+const maxFileSize = 10 * 1024 * 1024;
+
+function ImageUploadBox({ onFileChange }) {
   const [selectedFile, setSelectedFile] = useState(null);
   const [isDragging, setIsDragging] = useState(false);
   const [error, setError] = useState('');
+  const [previewUrl, setPreviewUrl] = useState('');
+
+  useEffect(() => {
+    if (!selectedFile) {
+      setPreviewUrl('');
+      return undefined;
+    }
+
+    const objectUrl = URL.createObjectURL(selectedFile);
+    setPreviewUrl(objectUrl);
+    return () => URL.revokeObjectURL(objectUrl);
+  }, [selectedFile]);
 
   function chooseFile(file) {
     if (!file) return;
 
-    if (!file.type.startsWith('image/')) {
+    if (!imageTypes[file.type]) {
       setSelectedFile(null);
-      setError('Choose an image file.');
+      onFileChange?.(null);
+      setError('Choose a PNG, JPEG, GIF, WebP, or AVIF image.');
+      return;
+    }
+
+    if (file.size > maxFileSize) {
+      setSelectedFile(null);
+      onFileChange?.(null);
+      setError('Choose an image smaller than 10 MB.');
       return;
     }
 
     setSelectedFile(file);
+    onFileChange?.(file);
     setError('');
   }
 
@@ -51,6 +81,12 @@ function ImageUploadBox() {
         <p className="file-upload-selection" aria-live="polite">
           Selected: {selectedFile.name}
         </p>
+      )}
+      {previewUrl && (
+        <div className="file-upload-preview" aria-live="polite">
+          <img src={previewUrl} alt={`Preview of ${selectedFile.name}`} />
+          <span>Preview before upload</span>
+        </div>
       )}
       {error && <p className="file-upload-error" role="alert">{error}</p>}
     </div>

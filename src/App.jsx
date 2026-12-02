@@ -2,6 +2,10 @@ import './App.css';
 import ImageUploadBox from './imageUpload';
 
 function App() {
+  if (window.location.pathname === '/form-test') {
+    return <FormTestPage />;
+  }
+
   var card = (
     <div className="card">
       <div className="cardBackground">
@@ -42,10 +46,11 @@ function App() {
             {titleCardRow}
             {titleCardRow}
           </div>
+          <a href="/form-test">
+            Open image upload form test
+          </a>
         </div>
       </div>
-     
-
     </div>
   );
 }
