@@ -1,11 +1,33 @@
+
+:root {
+  /* Backgrounds */
+  --background: #102B43;
+  --navbar: #0B1F33;
+  --card: #1B4059;
+  --card-image: #315B75;
+
+  /* Text */
+  --text-primary: #E5EDF5;
+  --text-secondary: #91A9BC;
+
+  /* Accents */
+  --accent: #65D5E8;
+  --accent-hover: #42BBD3;
+  --highlight: #F4D06F;
+
+  /* Other */
+  --heart: #F08080;
+  --border: #31516B;
+}
+
 .App {
   text-align: center;
   min-height: 100vh;
   display: flex;
   flex-direction: row;
 
-  background-image: url('icons/Red Goober.png');
-  background-repeat: repeat; /* Default behavior, optional to write */
+  background-color: var(--background);
+  background-repeat: repeat;
   background-size: 100px 100px;
 }
 
@@ -13,11 +35,11 @@
   margin-left: 80px;
   margin-right: 20px;
   width: 100%;
-
 }
 
 .content2 {
   display: flex;
+  flex-direction: column;
   justify-content: center;
   align-items: center;
   margin-left: auto;
@@ -25,11 +47,12 @@
 }
 
 .heart {
-  color: #ff0000;
+  color: var(--heart);
 }
 
 .small {
   font-size: 0.75rem;
+  color: var(--text-secondary);
 }
 
 .navBar {
@@ -38,11 +61,25 @@
   flex-direction: column;
   justify-content: start;
   column-gap: 1px;
-  position: fixed; /* Stay in place */
+  position: fixed;
   top: 0;
-  background-color: #ffb300;
-  height: 100vw;
-  width: 60px;
+  background-color: var(--navbar);
+  height: 100vh;
+  width: 80px;
+  gap: 10px;
+  justify-content: space-between;
+}
+
+.tabIcons{
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: start;
+  column-gap: 1px;
+  background-color: var(--navbar);
+  height: 100vh;
+  width: 80px;
+  gap: 30px;
 }
 
 .spaceTest {
@@ -52,20 +89,32 @@
 
 h1 {
   margin: 0;
+  color: var(--text-primary);
+}
+
+.mainIcon {
+  width: 50px;
+  height: 50px;
+  margin-left: auto;
+  margin-right: auto;
+  margin-bottom: 100px;
 }
 
 .icon {
-  width: 30px;
-  height: 30px;
+  width: 35px;
+  height: 35px;
   margin-left: auto;
   margin-right: auto;
+  filter: brightness(0) saturate(50%)
+          invert(82%) sepia(35%) saturate(200%)
+          hue-rotate(150deg);
 }
 
 .titleCards {
   margin-left: auto;
   margin-right: auto;
   display: flex;
-  flex-direction: Column;
+  flex-direction: column;
   gap: 8px;
 }
 
@@ -77,19 +126,23 @@ h1 {
 
 .cardBackground {
   display: flex;
+  flex-direction: column;
   justify-content: center;
   margin-left: auto;
   margin-right: auto;
   width: 230px;
   height: 155px;
   border-radius: 10px;
-  background-color: black;
+  background-color: var(--card);
 }
 
 .cardImage {
+  margin-left: auto;
+  margin-right: auto;
+  justify-self: center;
   margin-top: 8px;
   width: 200px;
   height: 100px;
   border-radius: 3px;
-  background-color: green;
+  background-color: var(--card-image);
 }

@@ -1,4 +1,5 @@
 import './App.css';
+import ImageUploadBox from './imageUpload';
 
 function App() {
   var card = (
@@ -6,6 +7,7 @@ function App() {
       <div className="cardBackground">
         <div className="cardBackground">
           <div className="cardImage"></div>
+          <p>application name</p>
         </div>
       </div>
     </div>
@@ -21,17 +23,20 @@ function App() {
 
   return (
     <div className="App">
- 
+
       <div className="navBar">
-        <img className="icon" src="/icons/gear-fill.svg" alt="gear" />
-        <img className="icon"src="/icons/heart-fill.svg" alt="gear" />
-        <h1>c</h1>
-        <h1>d</h1>
+        <img className="mainIcon" src="/icons/toolboxlogo.png" alt="logo" />
+        <div className="tabIcons">
+          <img className="icon" src="/icons/gear-fill.svg" alt="gear" />
+          <img className="icon"src="/icons/heart-fill.svg" alt="gear" />
+
+        </div>
       </div>
+
 
       <div className="content">
         <div className="content2">
-          
+
           <div className="titleCards">
             {titleCardRow}
             {titleCardRow}
