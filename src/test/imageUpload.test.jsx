@@ -2,7 +2,10 @@ import { useState } from 'react';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, expect, test, vi } from 'vitest';
 import ImageUploadBox from '../imageUpload';
-import { uploadResourceImage } from '../uploadResourceImage';
+import {
+  createResourceImagePath,
+  uploadResourceImage,
+} from '../uploadResourceImage';
 
 const storageMocks = vi.hoisted(() => ({
   from: vi.fn(),
@@ -10,7 +13,7 @@ const storageMocks = vi.hoisted(() => ({
   getPublicUrl: vi.fn(),
 }));
 
-vi.mock('./supabaseClient', () => ({
+vi.mock('../supabaseClient', () => ({
   supabase: {
     storage: {
       from: storageMocks.from.mockImplementation(() => ({
@@ -22,6 +25,7 @@ vi.mock('./supabaseClient', () => ({
 }));
 
 beforeEach(() => {
+  vi.stubGlobal('crypto', { randomUUID: vi.fn(() => 'image-id') });
   vi.stubGlobal('URL', {
     createObjectURL: vi.fn(() => 'blob:local-image-preview'),
     revokeObjectURL: vi.fn(),
@@ -62,7 +66,8 @@ test('uploads the selected image when its containing form is submitted', async (
 
     async function handleSubmit(event) {
       event.preventDefault();
-      const { publicUrl } = await uploadResourceImage(imageFile, 'resource-123');
+      const imagePath = createResourceImagePath(imageFile, 'resource-123');
+      const { publicUrl } = await uploadResourceImage(imageFile, imagePath);
       setSavedImage(publicUrl);
     }
 

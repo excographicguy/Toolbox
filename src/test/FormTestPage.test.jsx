@@ -7,25 +7,22 @@ const supabaseMocks = vi.hoisted(() => ({
   getUser: vi.fn(),
   from: vi.fn(),
   insert: vi.fn(),
-  select: vi.fn(),
-  single: vi.fn(),
-  update: vi.fn(),
-  eq: vi.fn(),
-  creatorEq: vi.fn(),
 }));
 
-vi.mock('./supabaseClient', () => ({
+vi.mock('../supabaseClient', () => ({
   supabase: {
     auth: { getUser: supabaseMocks.getUser },
     from: supabaseMocks.from,
   },
 }));
 
-vi.mock('./uploadResourceImage', () => ({
+vi.mock('../uploadResourceImage', () => ({
+  createResourceImagePath: vi.fn(() => 'resource-123/image.png'),
   uploadResourceImage: vi.fn(),
 }));
 
 beforeEach(() => {
+  vi.stubGlobal('crypto', { randomUUID: vi.fn(() => 'resource-123') });
   vi.stubGlobal('URL', {
     createObjectURL: vi.fn(() => 'blob:local-image-preview'),
     revokeObjectURL: vi.fn(),
@@ -34,19 +31,8 @@ beforeEach(() => {
     data: { user: { id: 'user-123' } },
     error: null,
   });
-  supabaseMocks.from.mockImplementation(() => ({
-    insert: supabaseMocks.insert,
-    update: supabaseMocks.update,
-  }));
-  supabaseMocks.insert.mockReturnValue({ select: supabaseMocks.select });
-  supabaseMocks.select.mockReturnValue({ single: supabaseMocks.single });
-  supabaseMocks.single.mockResolvedValue({
-    data: { id: 'resource-123' },
-    error: null,
-  });
-  supabaseMocks.update.mockReturnValue({ eq: supabaseMocks.eq });
-  supabaseMocks.eq.mockReturnValue({ eq: supabaseMocks.creatorEq });
-  supabaseMocks.creatorEq.mockResolvedValue({ error: null });
+  supabaseMocks.from.mockImplementation(() => ({ insert: supabaseMocks.insert }));
+  supabaseMocks.insert.mockResolvedValue({ error: null });
   uploadResourceImage.mockResolvedValue({
     path: 'resource-123/image.png',
     publicUrl:
@@ -54,7 +40,7 @@ beforeEach(() => {
   });
 });
 
-test('creates the resource, uploads its image, then saves the image path', async () => {
+test('creates the resource with its image path, then uploads the image', async () => {
   const image = new File(['image data'], 'photo.png', { type: 'image/png' });
   render(<FormTestPage />);
 
@@ -67,6 +53,7 @@ test('creates the resource, uploads its image, then saves the image path', async
   fireEvent.change(screen.getByLabelText(/resource url/i), {
     target: { value: 'https://example.com/resource' },
   });
+  fireEvent.click(screen.getByLabelText('Placeholder tag 1'));
   fireEvent.change(screen.getByLabelText(/drop an image here/i), {
     target: { files: [image] },
   });
@@ -74,16 +61,13 @@ test('creates the resource, uploads its image, then saves the image path', async
 
   await screen.findByText('Storage path: resource-123/image.png');
   expect(supabaseMocks.insert).toHaveBeenCalledWith({
-    creator_id: 'user-123',
+    id: 'resource-123',
+    creator_ids: ['user-123'],
     name: 'Test resource',
     description: 'A resource for testing',
-    image_path: null,
-    url: 'https://example.com/resource',
-  });
-  expect(uploadResourceImage).toHaveBeenCalledWith(image, 'resource-123');
-  expect(supabaseMocks.update).toHaveBeenCalledWith({
     image_path: 'resource-123/image.png',
+    url: 'https://example.com/resource',
+    tags: ['Placeholder tag 1'],
   });
-  expect(supabaseMocks.eq).toHaveBeenCalledWith('id', 'resource-123');
-  expect(supabaseMocks.creatorEq).toHaveBeenCalledWith('creator_id', 'user-123');
+  expect(uploadResourceImage).toHaveBeenCalledWith(image, 'resource-123/image.png');
 });

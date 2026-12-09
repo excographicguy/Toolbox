@@ -1,9 +1,17 @@
 import './App.css';
-import ImageUploadBox from './imageUpload';
+import FormTestPage from './test/FormTestPage';
+import LoginTestPage from './test/LoginTestPage';
+import SignupTestPage from './test/SignupTestPage';
 
 function App() {
   if (window.location.pathname === '/form-test') {
     return <FormTestPage />;
+  }
+  if (window.location.pathname === '/login-test') {
+    return <LoginTestPage />;
+  }
+  if (window.location.pathname === '/signup-test') {
+    return <SignupTestPage />;
   }
 
   var card = (
@@ -48,6 +56,12 @@ function App() {
           </div>
           <a href="/form-test">
             Open image upload form test
+          </a>
+          <a href="/login-test">
+            Open login form test
+          </a>
+          <a href="/signup-test">
+            Open signup form test
           </a>
         </div>
       </div>
