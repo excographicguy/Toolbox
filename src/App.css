@@ -5,6 +5,7 @@
   --navbar: #0B1F33;
   --card: #1B4059;
   --card-image: #315B75;
+  --blueprint-background: url('/images/blueprint3.png');
 
   /* Text */
   --text-primary: #E5EDF5;
@@ -26,7 +27,7 @@
   display: flex;
   flex-direction: row;
 
-  background-image: url('/images/blueprint(2).png');
+  background-image: var(--blueprint-background);
   background-repeat: repeat;
   background-size: 1000px 1000px;
 }
@@ -182,8 +183,7 @@ h1 {
   margin-right: auto;
 }
 
-.gearIcon {
-  margin-bottom: 10px;
+.plusIcon,.gearIcon,.icon {
   width: 30px;
   height: 30px;
   margin-left: auto;
@@ -193,14 +193,13 @@ h1 {
           hue-rotate(150deg);
 }
 
-.icon {
-  width: 30px;
-  height: 30px;
-  margin-left: auto;
-  margin-right: auto;
-  filter: brightness(0) saturate(50%)
-          invert(82%) sepia(35%) saturate(200%)
-          hue-rotate(150deg);
+.gearIcon {
+  margin-bottom: 10px;
+}
+
+.plusIcon{
+  width:50px;
+  height:50px;
 }
 
 .titleCards {
