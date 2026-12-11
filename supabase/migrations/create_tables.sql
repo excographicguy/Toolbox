@@ -2,6 +2,7 @@
 create table if not exists public.profiles (
   id uuid primary key references auth.users (id),
   email text not null,
+  display_name text not null default 'Community member',
   is_admin bool not null default false,
   created_at timestamptz not null default now()
 );
@@ -9,8 +10,21 @@ create table if not exists public.profiles (
 alter table public.profiles enable row level security;
 
 drop policy if exists "Users can read their own profile" on public.profiles;
+drop policy if exists "Anyone can read profile display names" on public.profiles;
 
-create policy "Users can read their own profile" on public.profiles for select to authenticated using ((select auth.uid()) = id);
+create policy "Anyone can read profile display names" on public.profiles
+for select to anon, authenticated using (true);
+
+revoke select, update on public.profiles from anon, authenticated;
+grant select (id, display_name) on public.profiles to anon, authenticated;
+grant update (display_name) on public.profiles to authenticated;
+
+drop policy if exists "Users can update their own display name" on public.profiles;
+
+create policy "Users can update their own display name" on public.profiles
+for update to authenticated
+using ((select auth.uid()) = id)
+with check ((select auth.uid()) = id);
 
 create or replace function public.handle_new_user()
 returns trigger
@@ -19,8 +33,15 @@ security definer
 set search_path = ''
 as $$
 begin
-  insert into public.profiles (id, email)
-  values (new.id, new.email);
+  insert into public.profiles (id, email, display_name)
+  values (
+    new.id,
+    new.email,
+    coalesce(
+      nullif(left(btrim(new.raw_user_meta_data ->> 'display_name'), 40), ''),
+      'Community member'
+    )
+  );
   return new;
 end;
 $$;
@@ -31,8 +52,14 @@ create trigger on_auth_user_created
 after insert on auth.users
 for each row execute procedure public.handle_new_user();
 
-insert into public.profiles (id, email)
-select u.id, u.email
+insert into public.profiles (id, email, display_name)
+select
+  u.id,
+  u.email,
+  coalesce(
+    nullif(left(btrim(u.raw_user_meta_data ->> 'display_name'), 40), ''),
+    'Community member'
+  )
 from auth.users as u
 left join public.profiles as p on p.id = u.id
 where p.id is null

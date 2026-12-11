@@ -4,6 +4,7 @@ import { navigateTo } from '../navigation';
 import { supabase } from '../supabaseClient';
 
 function SignupTestPage() {
+  const [displayName, setDisplayName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
@@ -31,6 +32,9 @@ function SignupTestPage() {
       const { error: signUpError } = await supabase.auth.signUp({
         email,
         password,
+        options: {
+          data: { display_name: displayName.trim() },
+        },
       });
 
       if (signUpError) throw new Error(signUpError.message);
@@ -59,6 +63,18 @@ function SignupTestPage() {
         </header>
 
         <form className="login-test-form" onSubmit={submitSignup}>
+          <label htmlFor="signup-display-name">Public display name</label>
+          <input
+            id="signup-display-name"
+            name="displayName"
+            type="text"
+            autoComplete="nickname"
+            value={displayName}
+            onChange={(event) => setDisplayName(event.target.value)}
+            maxLength="40"
+            required
+          />
+
           <label htmlFor="signup-email">Email</label>
           <input
             id="signup-email"

@@ -6,6 +6,125 @@ import SignupTestPage from './test/SignupTestPage';
 import { useEffect, useState } from 'react';
 import { supabase } from './supabaseClient';
 
+function ProfileSettingsPage() {
+  const [displayName, setDisplayName] = useState('');
+  const [userId, setUserId] = useState('');
+  const [isLoading, setIsLoading] = useState(true);
+  const [isSaving, setIsSaving] = useState(false);
+  const [error, setError] = useState('');
+  const [message, setMessage] = useState('');
+
+  useEffect(() => {
+    let isMounted = true;
+
+    async function loadProfile() {
+      try {
+        if (!supabase) {
+          throw new Error('Supabase is not configured.');
+        }
+
+        const { data: { user }, error: userError } = await supabase.auth.getUser();
+        if (userError) throw new Error(userError.message);
+        if (!user) throw new Error('Sign in to manage your public display name.');
+
+        const { data, error: profileError } = await supabase
+          .from('profiles')
+          .select('display_name')
+          .eq('id', user.id)
+          .single();
+
+        if (profileError) throw new Error(profileError.message);
+        if (!isMounted) return;
+
+        setUserId(user.id);
+        setDisplayName(data.display_name);
+      } catch (loadError) {
+        if (isMounted) {
+          setError(
+            loadError instanceof Error
+              ? loadError.message
+              : 'Could not load your profile.',
+          );
+        }
+      } finally {
+        if (isMounted) setIsLoading(false);
+      }
+    }
+
+    loadProfile();
+    return () => {
+      isMounted = false;
+    };
+  }, []);
+
+  async function handleSubmit(event) {
+    event.preventDefault();
+    setError('');
+    setMessage('');
+
+    const trimmedDisplayName = displayName.trim();
+    if (!trimmedDisplayName || trimmedDisplayName.length > 40) {
+      setError('Enter a display name between 1 and 40 characters.');
+      return;
+    }
+    if (!supabase) {
+      setError('Supabase is not configured.');
+      return;
+    }
+
+    setIsSaving(true);
+    try {
+      const { error: updateError } = await supabase
+        .from('profiles')
+        .update({ display_name: trimmedDisplayName })
+        .eq('id', userId);
+
+      if (updateError) throw new Error(updateError.message);
+
+      setDisplayName(trimmedDisplayName);
+      setMessage('Your public display name has been saved.');
+    } catch (saveError) {
+      setError(
+        saveError instanceof Error
+          ? saveError.message
+          : 'Could not save your display name.',
+      );
+    } finally {
+      setIsSaving(false);
+    }
+  }
+
+  return (
+    <section className="profile-settings" aria-labelledby="profile-settings-title">
+      <h1 id="profile-settings-title">Public profile</h1>
+      <p>This name appears on cards for resources you submit. Your email stays private.</p>
+      {isLoading ? (
+        <p role="status">Loading your profile...</p>
+      ) : userId ? (
+        <form className="profile-settings-form" onSubmit={handleSubmit}>
+          <label htmlFor="profile-display-name">Display name</label>
+          <input
+            id="profile-display-name"
+            type="text"
+            autoComplete="nickname"
+            maxLength="40"
+            value={displayName}
+            onChange={(event) => setDisplayName(event.target.value)}
+            required
+          />
+          <button type="submit" disabled={isSaving}>
+            {isSaving ? 'Saving...' : 'Save display name'}
+          </button>
+          {error && <p role="alert">{error}</p>}
+          {message && <p role="status">{message}</p>}
+        </form>
+      ) : (
+        <p role="alert">{error}</p>
+      )}
+    </section>
+  );
+}
+
 function App() {
   const [resources, setResources] = useState([]);
   const [error, setError] = useState('');
@@ -18,7 +137,9 @@ function App() {
 
       const { data, error } = await supabase
         .from('resources')
-        .select('id, name, description, image_path, url, tags, created_at')
+        .select(
+          'id, name, description, image_path, url, tags, created_at, uploader:profiles!resources_creator_id_fkey(display_name)',
+        )
         .order('created_at', { ascending: false });
 
       if (error) {
@@ -55,6 +176,9 @@ function App() {
               <img src={imageUrl} alt={`${resource.name} preview`} />
             </div>
             <h2>{resource.name}</h2>
+            <p className="resource-card-uploader">
+              Uploaded by {resource.uploader?.display_name || 'Community member'}
+            </p>
             <p>{resource.description}</p>
           </a>
         );
@@ -85,7 +209,6 @@ function App() {
 
       <div className="content">
         <div className="content2">
-
           <div className="titleCards">
             {titleCardRow}
           </div>
@@ -112,8 +235,15 @@ function App() {
 
   var settingsPage = (
     <div className="App">
+      <AuthStatus />
       {navBar}
+      <div className="content">
+        <div className="content2">
+          <ProfileSettingsPage />
+        </div>
+      </div>
     </div>
+
   );
 
   if (window.location.pathname === '/form-test') {

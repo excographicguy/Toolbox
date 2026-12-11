@@ -81,3 +81,9 @@ For a deployed site, add the same `VITE_SUPABASE_URL` and
 `VITE_SUPABASE_ANON_KEY` values to the hosting provider's environment settings
 and redeploy. Each person must also have an account in the Supabase project
 (they can use the app's sign-up page if sign-ups are enabled).
+
+To add public uploader names, run
+`supabase/migrations/20261211171000_add_profile_display_name.sql` in the
+Supabase SQL Editor. New sign-ups can choose a display name, and existing users
+can set theirs from the app's Settings page. Only profile IDs and display names
+are readable publicly; profile emails remain private.

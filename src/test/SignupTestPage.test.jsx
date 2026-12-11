@@ -30,6 +30,9 @@ test('creates an account with matching passwords', async () => {
   });
   render(<SignupTestPage />);
 
+  fireEvent.change(screen.getByLabelText(/public display name/i), {
+    target: { value: 'New Person' },
+  });
   fireEvent.change(screen.getByLabelText(/^email$/i), {
     target: { value: 'new@example.com' },
   });
@@ -47,12 +50,16 @@ test('creates an account with matching passwords', async () => {
   expect(authMocks.signUp).toHaveBeenCalledWith({
     email: 'new@example.com',
     password: 'password123',
+    options: { data: { display_name: 'New Person' } },
   });
 });
 
 test('shows an error when passwords do not match', () => {
   render(<SignupTestPage />);
 
+  fireEvent.change(screen.getByLabelText(/public display name/i), {
+    target: { value: 'New Person' },
+  });
   fireEvent.change(screen.getByLabelText(/^email$/i), {
     target: { value: 'new@example.com' },
   });
