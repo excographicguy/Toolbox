@@ -9,9 +9,15 @@ import { navigateTo } from '../navigation';
 import './AuthTest.css';
 
 const availableTags = [
-  'Placeholder tag 1',
-  'Placeholder tag 2',
-  'Placeholder tag 3',
+  'Tutorial',
+  'Coding',
+  'Joke',
+  'Experimental',
+  'Technical',
+  'Cat',
+  'Graphic Design',
+  'Music',
+  'Drawing',
 ];
 
 function FormTestPage() {

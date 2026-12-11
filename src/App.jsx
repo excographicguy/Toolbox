@@ -3,8 +3,34 @@ import AuthStatus from './AuthStatus';
 import FormTestPage from './test/FormTestPage';
 import LoginTestPage from './test/LoginTestPage';
 import SignupTestPage from './test/SignupTestPage';
+import { useEffect, useState } from 'react';
+import { supabase } from './supabaseClient';
 
 function App() {
+  const [resources, setResources] = useState([]);
+  const [error, setError] = useState('');
+  useEffect(() => {
+    async function loadResources() {
+      if (!supabase) {
+        setError('Supabase is not configured.');
+        return;
+      }
+
+      const { data, error } = await supabase
+        .from('resources')
+        .select('id, name, description, image_path, url, tags, created_at')
+        .order('created_at', { ascending: false });
+
+      if (error) {
+        setError(error.message);
+        return;
+      }
+
+      setResources(data);
+    }
+
+    loadResources();
+  }, []);
   var card = (
     <div className="card">
       <div className="cardBackground">
@@ -16,28 +42,40 @@ function App() {
     </div>
   );
   var titleCardRow = (
-    <div className="titleCardRow">
-      {card}
-      {card}
-      {card}
-      {card}
+    <div className="resource-grid">
+      {error && <p role="alert">{error}</p>}
+      {resources.map((resource) => {
+        const imageUrl = supabase.storage
+          .from('resource-images')
+          .getPublicUrl(resource.image_path).data.publicUrl;
+
+        return (
+          <a className="card" key={resource.id} href={resource.url}>
+            <div className="resource-card-image-frame">
+              <img src={imageUrl} alt={`${resource.name} preview`} />
+            </div>
+            <h2>{resource.name}</h2>
+            <p>{resource.description}</p>
+          </a>
+        );
+      })}
     </div>
   );
   var navBar = (
     <div className="navBar">
-        <img className="mainIcon" src="/icons/toolboxlogo.png" alt="logo" />
-        <div className="tabIcons">
-          <a href="/home">
-            <img className="icon"src="/icons/house.svg" alt="house" />
-          </a>
-          <a href="/favorites">
-            <img className="icon"src="/icons/heart.svg" alt="heart" />
-          </a>
-        </div>
-        <a href="/settings">
-          <img className="gearIcon" src="/icons/gear.svg" alt="gear" />
+      <img className="mainIcon" src="/icons/toolboxlogo.png" alt="logo" />
+      <div className="tabIcons">
+        <a href="/home">
+          <img className="icon" src="/icons/house.svg" alt="house" />
+        </a>
+        <a href="/favorites">
+          <img className="icon" src="/icons/heart.svg" alt="heart" />
         </a>
       </div>
+      <a href="/settings">
+        <img className="gearIcon" src="/icons/gear.svg" alt="gear" />
+      </a>
+    </div>
   )
 
   var mainPage = (
@@ -49,8 +87,6 @@ function App() {
         <div className="content2">
 
           <div className="titleCards">
-            {titleCardRow}
-            {titleCardRow}
             {titleCardRow}
           </div>
           <a href="/form-test">
