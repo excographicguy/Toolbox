@@ -47,6 +47,13 @@
   margin-right: auto;
 }
 
+.icon:hover {
+  filter: brightness(0) saturate(100%) invert(60%) sepia(80%) saturate(500%) hue-rotate(180deg);
+}
+.gearIcon:hover {
+  filter: brightness(0) saturate(100%) invert(60%) sepia(80%) saturate(500%) hue-rotate(180deg);
+}
+
 .file-upload-box {
   box-sizing: border-box;
   width: min(460px, calc(100% - 32px));
