@@ -1,24 +1,48 @@
 import { useState } from 'react';
-import '../App.css';
 import ImageUploadBox from '../imageUpload';
 import { supabase } from '../supabaseClient';
-import { uploadResourceImage } from '../uploadResourceImage';
+import {
+  createResourceImagePath,
+  uploadResourceImage,
+} from '../uploadResourceImage';
+import { navigateTo } from '../navigation';
+import './AuthTest.css';
+
+const availableTags = [
+  'Placeholder tag 1',
+  'Placeholder tag 2',
+  'Placeholder tag 3',
+];
 
 function FormTestPage() {
-  const [resourceName, setResourceName] = useState('');
+  const [name, setName] = useState('');
   const [description, setDescription] = useState('');
   const [url, setUrl] = useState('');
   const [imageFile, setImageFile] = useState(null);
+  const [selectedTags, setSelectedTags] = useState([]);
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [submitError, setSubmitError] = useState('');
-  const [submittedResource, setSubmittedResource] = useState(null);
+  const [error, setError] = useState('');
+  const [submitted, setSubmitted] = useState(false);
+
+  function toggleTag(tag) {
+    setSelectedTags((currentTags) =>
+      currentTags.includes(tag)
+        ? currentTags.filter((currentTag) => currentTag !== tag)
+        : [...currentTags, tag],
+    );
+  }
 
   async function handleSubmit(event) {
     event.preventDefault();
-    setSubmitError('');
-    setIsSubmitting(true);
+    setError('');
+    setSubmitted(false);
 
-    let resourceId;
+    if (!imageFile) {
+      setError('Choose an image before submitting the resource.');
+      return;
+    }
+
+    setIsSubmitting(true);
 
     try {
       if (!supabase) {
@@ -27,52 +51,36 @@ function FormTestPage() {
         );
       }
 
-      const { data: userData, error: userError } = await supabase.auth.getUser();
+      const { data, error: userError } = await supabase.auth.getUser();
       if (userError) throw new Error(userError.message);
-      if (!userData.user) {
+      if (!data.user?.id) {
         throw new Error('Sign in before submitting a resource.');
       }
 
-      const { data: resource, error: insertError } = await supabase
-        .from('resources')
-        .insert({
-          creator_id: userData.user.id,
-          name: resourceName,
-          description,
-          image_path: null,
-          url,
-        })
-        .select('id')
-        .single();
+      const resourceId = crypto.randomUUID();
+      const resourceImagePath = createResourceImagePath(imageFile, resourceId);
+      const { error: insertError } = await supabase.from('resources').insert({
+        id: resourceId,
+        name,
+        description,
+        image_path: resourceImagePath,
+        url,
+        tags: selectedTags,
+      });
 
       if (insertError) throw new Error(insertError.message);
-      resourceId = resource.id;
 
-      const image = await uploadResourceImage(imageFile, resourceId);
-
-      const { error: updateError } = await supabase
-        .from('resources')
-        .update({ image_path: image.path })
-        .eq('id', resourceId)
-        .eq('creator_id', userData.user.id);
-
-      if (updateError) throw new Error(updateError.message);
-
-      setSubmittedResource({
-        id: resourceId,
-        name: resourceName,
-        description,
-        url,
-        ...image,
-      });
-    } catch (error) {
-      const message = error instanceof Error
-        ? error.message
-        : 'An unexpected error occurred while submitting the form.';
-      setSubmitError(
-        resourceId
-          ? `Resource ${resourceId} was created, but its image could not be uploaded or saved: ${message}`
-          : message,
+      await uploadResourceImage(
+        imageFile,
+        resourceImagePath,
+      );
+      setSubmitted(true);
+      navigateTo('/');
+    } catch (submissionError) {
+      setError(
+        submissionError instanceof Error
+          ? submissionError.message
+          : 'An unexpected error occurred while submitting the resource.',
       );
     } finally {
       setIsSubmitting(false);
@@ -80,61 +88,87 @@ function FormTestPage() {
   }
 
   return (
-    <main className="form-test-page">
-      <a href="/">Back to home</a>
-      <section className="form-test-card" aria-labelledby="form-test-title">
-        <h1 id="form-test-title">Image upload form test</h1>
-        <p>
-          Submit a resource with an image. The database creates its ID and
-          timestamp; the image is stored under that ID.
-        </p>
-        <form onSubmit={handleSubmit}>
-          <label htmlFor="resource-name">Resource name</label>
-          <input
-            id="resource-name"
-            name="resourceName"
-            type="text"
-            value={resourceName}
-            onChange={(event) => setResourceName(event.target.value)}
-            required
-          />
-          <label htmlFor="resource-description">Description</label>
-          <textarea
-            id="resource-description"
-            name="description"
-            value={description}
-            onChange={(event) => setDescription(event.target.value)}
-            rows="4"
-            required
-          />
-          <label htmlFor="resource-url">Resource URL</label>
-          <input
-            id="resource-url"
-            name="url"
-            type="url"
-            value={url}
-            onChange={(event) => setUrl(event.target.value)}
-            required
-          />
-          <ImageUploadBox onFileChange={setImageFile} />
-          <button type="submit" disabled={!imageFile || isSubmitting}>
+    <main className="resource-form-page">
+      <section className="resource-form-shell" aria-labelledby="resource-form-title">
+        <a className="resource-form-back" href="/">Back to home</a>
+        <header className="resource-form-header">
+          <h1 id="resource-form-title">Add a resource</h1>
+          <p>Share a useful resource with the Toolbox community.</p>
+        </header>
+
+        <form className="resource-form" onSubmit={handleSubmit}>
+          <div className="resource-form-field">
+            <label htmlFor="resource-name">Resource name</label>
+            <input
+              id="resource-name"
+              name="name"
+              type="text"
+              value={name}
+              onChange={(event) => setName(event.target.value)}
+              required
+            />
+          </div>
+
+          <div className="resource-form-field">
+            <label htmlFor="resource-description">Description</label>
+            <textarea
+              id="resource-description"
+              name="description"
+              rows="4"
+              value={description}
+              onChange={(event) => setDescription(event.target.value)}
+              required
+            />
+          </div>
+
+          <div className="resource-form-field">
+            <label htmlFor="resource-url">Resource URL</label>
+            <input
+              id="resource-url"
+              name="url"
+              type="url"
+              value={url}
+              onChange={(event) => setUrl(event.target.value)}
+              placeholder="https://example.com"
+              required
+            />
+          </div>
+
+          <fieldset className="resource-form-tags">
+            <legend>Available tags</legend>
+            <p>Select any tags that apply.</p>
+            <div className="resource-form-tag-list">
+              {availableTags.map((tag) => (
+                <label key={tag}>
+                  <input
+                    type="checkbox"
+                    checked={selectedTags.includes(tag)}
+                    onChange={() => toggleTag(tag)}
+                  />
+                  {tag}
+                </label>
+              ))}
+            </div>
+          </fieldset>
+
+          <div className="resource-form-image">
+            <ImageUploadBox onFileChange={setImageFile} />
+          </div>
+
+          <button
+            className="resource-form-submit"
+            type="submit"
+            disabled={isSubmitting}
+          >
             {isSubmitting ? 'Submitting...' : 'Submit resource'}
           </button>
         </form>
 
-        {submitError && <p className="form-error" role="alert">{submitError}</p>}
-        {submittedResource && (
-          <section className="form-test-result" aria-live="polite">
-            <h2>{submittedResource.name} uploaded</h2>
-            <p>Test resource ID: {submittedResource.id}</p>
-            <p>Storage path: {submittedResource.path}</p>
-            <p>Description: {submittedResource.description}</p>
-            <p>Resource URL: {submittedResource.url}</p>
-            <img src={submittedResource.publicUrl} alt={submittedResource.name} />
-            <a href={submittedResource.publicUrl} target="_blank" rel="noreferrer">
-              Open uploaded image
-            </a>
-          </section>
+        {error && <p className="resource-form-message error" role="alert">{error}</p>}
+        {submitted && (
+          <p className="resource-form-message success" role="status">
+            Submitted Resource!
+          </p>
         )}
       </section>
     </main>

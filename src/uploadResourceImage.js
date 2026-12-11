@@ -9,12 +9,23 @@ const imageTypes = {
   'image/webp': 'webp',
 };
 
-export async function uploadResourceImage(file, resourceId) {
+export function createResourceImagePath(file, resourceId) {
   if (!file || !imageTypes[file.type]) {
     throw new Error('Choose a supported image before submitting the form.');
   }
   if (resourceId === null || resourceId === undefined || resourceId === '') {
-    throw new Error('A resource ID is required before uploading its image.');
+    throw new Error('A resource ID is required before creating its image path.');
+  }
+
+  return `${resourceId}/${crypto.randomUUID()}.${imageTypes[file.type]}`;
+}
+
+export async function uploadResourceImage(file, filePath) {
+  if (!file || !imageTypes[file.type]) {
+    throw new Error('Choose a supported image before submitting the form.');
+  }
+  if (typeof filePath !== 'string' || filePath.trim() === '') {
+    throw new Error('An image path is required before uploading the image.');
   }
   if (!supabase) {
     throw new Error(
@@ -22,7 +33,6 @@ export async function uploadResourceImage(file, resourceId) {
     );
   }
 
-  const filePath = `${resourceId}/${crypto.randomUUID()}.${imageTypes[file.type]}`;
   const { data, error } = await supabase.storage
     .from(bucketName)
     .upload(filePath, file, {

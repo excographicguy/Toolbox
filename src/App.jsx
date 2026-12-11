@@ -1,9 +1,33 @@
 import './App.css';
-import ImageUploadBox from './imageUpload';
+import AuthStatus from './AuthStatus';
+import FormTestPage from './test/FormTestPage';
+import LoginTestPage from './test/LoginTestPage';
+import SignupTestPage from './test/SignupTestPage';
 
 function App() {
   if (window.location.pathname === '/form-test') {
-    return <FormTestPage />;
+    return (
+      <>
+        <AuthStatus />
+        <FormTestPage />
+      </>
+    );
+  }
+  if (window.location.pathname === '/login' || window.location.pathname === '/login-test') {
+    return (
+      <>
+        <AuthStatus />
+        <LoginTestPage />
+      </>
+    );
+  }
+  if (window.location.pathname === '/signup' || window.location.pathname === '/signup-test') {
+    return (
+      <>
+        <AuthStatus />
+        <SignupTestPage />
+      </>
+    );
   }
 
   var card = (
@@ -27,7 +51,7 @@ function App() {
 
   return (
     <div className="App">
-
+      <AuthStatus />
       <div className="navBar">
         <img className="mainIcon" src="/icons/toolboxlogo.png" alt="logo" />
         <div className="tabIcons">
@@ -48,6 +72,12 @@ function App() {
           </div>
           <a href="/form-test">
             Open image upload form test
+          </a>
+          <a href="/login">
+            Log in
+          </a>
+          <a href="/signup">
+            Sign up
           </a>
         </div>
       </div>

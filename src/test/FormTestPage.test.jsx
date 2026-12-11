@@ -7,57 +7,50 @@ const supabaseMocks = vi.hoisted(() => ({
   getUser: vi.fn(),
   from: vi.fn(),
   insert: vi.fn(),
-  select: vi.fn(),
-  single: vi.fn(),
-  update: vi.fn(),
-  eq: vi.fn(),
-  creatorEq: vi.fn(),
+  resourceId: '123e4567-e89b-12d3-a456-426614174000',
+  userId: '987e6543-e21b-34d3-a456-426614174000',
 }));
 
-vi.mock('./supabaseClient', () => ({
+const navigationMocks = vi.hoisted(() => ({
+  navigateTo: vi.fn(),
+}));
+
+vi.mock('../supabaseClient', () => ({
   supabase: {
     auth: { getUser: supabaseMocks.getUser },
     from: supabaseMocks.from,
   },
 }));
 
-vi.mock('./uploadResourceImage', () => ({
+vi.mock('../uploadResourceImage', () => ({
+  createResourceImagePath: vi.fn(() => `${supabaseMocks.resourceId}/image.png`),
   uploadResourceImage: vi.fn(),
 }));
 
+vi.mock('../navigation', () => navigationMocks);
+
 beforeEach(() => {
+  navigationMocks.navigateTo.mockReset();
+  vi.stubGlobal('crypto', { randomUUID: vi.fn(() => supabaseMocks.resourceId) });
   vi.stubGlobal('URL', {
     createObjectURL: vi.fn(() => 'blob:local-image-preview'),
     revokeObjectURL: vi.fn(),
   });
   supabaseMocks.getUser.mockResolvedValue({
-    data: { user: { id: 'user-123' } },
+    data: { user: { id: supabaseMocks.userId } },
     error: null,
   });
-  supabaseMocks.from.mockImplementation(() => ({
-    insert: supabaseMocks.insert,
-    update: supabaseMocks.update,
-  }));
-  supabaseMocks.insert.mockReturnValue({ select: supabaseMocks.select });
-  supabaseMocks.select.mockReturnValue({ single: supabaseMocks.single });
-  supabaseMocks.single.mockResolvedValue({
-    data: { id: 'resource-123' },
-    error: null,
-  });
-  supabaseMocks.update.mockReturnValue({ eq: supabaseMocks.eq });
-  supabaseMocks.eq.mockReturnValue({ eq: supabaseMocks.creatorEq });
-  supabaseMocks.creatorEq.mockResolvedValue({ error: null });
+  supabaseMocks.from.mockImplementation(() => ({ insert: supabaseMocks.insert }));
+  supabaseMocks.insert.mockResolvedValue({ error: null });
   uploadResourceImage.mockResolvedValue({
-    path: 'resource-123/image.png',
+    path: `${supabaseMocks.resourceId}/image.png`,
     publicUrl:
-      'https://example.supabase.co/storage/v1/object/public/resource-images/resource-123/image.png',
+      `https://example.supabase.co/storage/v1/object/public/resource-images/${supabaseMocks.resourceId}/image.png`,
   });
 });
 
-test('creates the resource, uploads its image, then saves the image path', async () => {
+function fillAndSubmitForm() {
   const image = new File(['image data'], 'photo.png', { type: 'image/png' });
-  render(<FormTestPage />);
-
   fireEvent.change(screen.getByLabelText(/resource name/i), {
     target: { value: 'Test resource' },
   });
@@ -67,23 +60,41 @@ test('creates the resource, uploads its image, then saves the image path', async
   fireEvent.change(screen.getByLabelText(/resource url/i), {
     target: { value: 'https://example.com/resource' },
   });
+  fireEvent.click(screen.getByLabelText('Placeholder tag 1'));
   fireEvent.change(screen.getByLabelText(/drop an image here/i), {
     target: { files: [image] },
   });
   fireEvent.click(screen.getByRole('button', { name: /submit resource/i }));
+  return image;
+}
 
-  await screen.findByText('Storage path: resource-123/image.png');
+test('creates a schema-compatible resource and redirects after upload', async () => {
+  render(<FormTestPage />);
+  const image = fillAndSubmitForm();
+
+  await screen.findByText('Submitted Resource!');
   expect(supabaseMocks.insert).toHaveBeenCalledWith({
-    creator_id: 'user-123',
+    id: supabaseMocks.resourceId,
     name: 'Test resource',
     description: 'A resource for testing',
-    image_path: null,
+    image_path: `${supabaseMocks.resourceId}/image.png`,
     url: 'https://example.com/resource',
+    tags: ['Placeholder tag 1'],
   });
-  expect(uploadResourceImage).toHaveBeenCalledWith(image, 'resource-123');
-  expect(supabaseMocks.update).toHaveBeenCalledWith({
-    image_path: 'resource-123/image.png',
-  });
-  expect(supabaseMocks.eq).toHaveBeenCalledWith('id', 'resource-123');
-  expect(supabaseMocks.creatorEq).toHaveBeenCalledWith('creator_id', 'user-123');
+  expect(uploadResourceImage).toHaveBeenCalledWith(
+    image,
+    `${supabaseMocks.resourceId}/image.png`,
+  );
+  expect(navigationMocks.navigateTo).toHaveBeenCalledWith('/');
+});
+
+test('does not redirect if the image upload fails', async () => {
+  uploadResourceImage.mockRejectedValue(new Error('Image upload failed'));
+  render(<FormTestPage />);
+  fillAndSubmitForm();
+
+  expect((await screen.findByRole('alert')).textContent).toContain(
+    'Image upload failed',
+  );
+  expect(navigationMocks.navigateTo).not.toHaveBeenCalled();
 });
