@@ -54,6 +54,18 @@ test('creates an account with matching passwords', async () => {
   });
 });
 
+test('defaults the public display name to the email local part', () => {
+  render(<SignupTestPage />);
+
+  fireEvent.change(screen.getByLabelText(/^email$/i), {
+    target: { value: 'sample.person@example.com' },
+  });
+
+  expect(screen.getByLabelText(/public display name/i).value).toBe(
+    'sample.person',
+  );
+});
+
 test('shows an error when passwords do not match', () => {
   render(<SignupTestPage />);
 

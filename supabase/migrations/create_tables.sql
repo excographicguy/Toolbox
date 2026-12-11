@@ -39,6 +39,7 @@ begin
     new.email,
     coalesce(
       nullif(left(btrim(new.raw_user_meta_data ->> 'display_name'), 40), ''),
+      nullif(left(btrim(split_part(new.email, '@', 1)), 40), ''),
       'Community member'
     )
   );
@@ -58,6 +59,7 @@ select
   u.email,
   coalesce(
     nullif(left(btrim(u.raw_user_meta_data ->> 'display_name'), 40), ''),
+    nullif(left(btrim(split_part(u.email, '@', 1)), 40), ''),
     'Community member'
   )
 from auth.users as u

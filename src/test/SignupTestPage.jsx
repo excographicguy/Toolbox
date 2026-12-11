@@ -4,7 +4,7 @@ import { navigateTo } from '../navigation';
 import { supabase } from '../supabaseClient';
 
 function SignupTestPage() {
-  const [displayName, setDisplayName] = useState('');
+  const [displayName, setDisplayName] = useState(null);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
@@ -33,7 +33,9 @@ function SignupTestPage() {
         email,
         password,
         options: {
-          data: { display_name: displayName.trim() },
+          data: {
+            display_name: (displayName ?? email.split('@')[0]).trim(),
+          },
         },
       });
 
@@ -69,7 +71,7 @@ function SignupTestPage() {
             name="displayName"
             type="text"
             autoComplete="nickname"
-            value={displayName}
+            value={displayName ?? email.split('@')[0]}
             onChange={(event) => setDisplayName(event.target.value)}
             maxLength="40"
             required
