@@ -177,8 +177,8 @@ h1 {
 
 .gearIcon {
   margin-bottom: 10px;
-  width: 35px;
-  height: 35px;
+  width: 30px;
+  height: 30px;
   margin-left: auto;
   margin-right: auto;
   filter: brightness(0) saturate(50%)
@@ -187,8 +187,8 @@ h1 {
 }
 
 .icon {
-  width: 35px;
-  height: 35px;
+  width: 30px;
+  height: 30px;
   margin-left: auto;
   margin-right: auto;
   filter: brightness(0) saturate(50%)
