@@ -5,6 +5,7 @@ import {
   createResourceImagePath,
   uploadResourceImage,
 } from '../uploadResourceImage';
+import { navigateTo } from '../navigation';
 import './AuthTest.css';
 
 const availableTags = [
@@ -21,7 +22,7 @@ function FormTestPage() {
   const [selectedTags, setSelectedTags] = useState([]);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState('');
-  const [imagePath, setImagePath] = useState('');
+  const [submitted, setSubmitted] = useState(false);
 
   function toggleTag(tag) {
     setSelectedTags((currentTags) =>
@@ -34,7 +35,7 @@ function FormTestPage() {
   async function handleSubmit(event) {
     event.preventDefault();
     setError('');
-    setImagePath('');
+    setSubmitted(false);
 
     if (!imageFile) {
       setError('Choose an image before submitting the resource.');
@@ -60,7 +61,6 @@ function FormTestPage() {
       const resourceImagePath = createResourceImagePath(imageFile, resourceId);
       const { error: insertError } = await supabase.from('resources').insert({
         id: resourceId,
-        creator_ids: [data.user.id],
         name,
         description,
         image_path: resourceImagePath,
@@ -70,11 +70,12 @@ function FormTestPage() {
 
       if (insertError) throw new Error(insertError.message);
 
-      const uploadedImage = await uploadResourceImage(
+      await uploadResourceImage(
         imageFile,
         resourceImagePath,
       );
-      setImagePath(uploadedImage.path);
+      setSubmitted(true);
+      navigateTo('/');
     } catch (submissionError) {
       setError(
         submissionError instanceof Error
@@ -164,9 +165,9 @@ function FormTestPage() {
         </form>
 
         {error && <p className="resource-form-message error" role="alert">{error}</p>}
-        {imagePath && (
+        {submitted && (
           <p className="resource-form-message success" role="status">
-            Storage path: {imagePath}
+            Submitted Resource!
           </p>
         )}
       </section>

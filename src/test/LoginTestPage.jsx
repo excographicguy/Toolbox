@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import './AuthTest.css';
+import { navigateTo } from '../navigation';
 import { supabase } from '../supabaseClient';
 
 function LoginTestPage() {
@@ -7,12 +8,12 @@ function LoginTestPage() {
   const [password, setPassword] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState('');
-  const [success, setSuccess] = useState('');
+  const signupWasSuccessful =
+    new URLSearchParams(window.location.search).get('signup') === 'success';
 
   async function handleSubmit(event) {
     event.preventDefault();
     setError('');
-    setSuccess('');
     setIsSubmitting(true);
 
     try {
@@ -22,18 +23,14 @@ function LoginTestPage() {
         );
       }
 
-      const { data, error: signInError } = await supabase.auth.signInWithPassword({
+      const { error: signInError } = await supabase.auth.signInWithPassword({
         email,
         password,
       });
 
       if (signInError) throw new Error(signInError.message);
 
-      setSuccess(
-        data.user
-          ? `Signed in as ${data.user.email || email}.`
-          : 'Signed in successfully.',
-      );
+      navigateTo('/');
     } catch (submissionError) {
       setError(
         submissionError instanceof Error
@@ -86,12 +83,17 @@ function LoginTestPage() {
           </button>
         </form>
 
+        {signupWasSuccessful && (
+          <p className="login-test-message success" role="status">
+            Account created. If email confirmation is enabled, confirm your email before signing in.
+          </p>
+        )}
         {error && (
           <p className="login-test-message error" role="alert">{error}</p>
         )}
-        {success && (
-          <p className="login-test-message success" role="status">{success}</p>
-        )}
+        <p>
+          Don&apos;t have an account? <a href="/signup">Sign up</a>
+        </p>
       </section>
     </main>
   );

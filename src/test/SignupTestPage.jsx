@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import './AuthTest.css';
+import { navigateTo } from '../navigation';
 import { supabase } from '../supabaseClient';
 
 function SignupTestPage() {
@@ -8,12 +9,10 @@ function SignupTestPage() {
   const [confirmPassword, setConfirmPassword] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState('');
-  const [success, setSuccess] = useState('');
 
   async function submitSignup(event) {
     event.preventDefault();
     setError('');
-    setSuccess('');
 
     if (password !== confirmPassword) {
       setError('Passwords do not match.');
@@ -29,18 +28,14 @@ function SignupTestPage() {
         );
       }
 
-      const { data, error: signUpError } = await supabase.auth.signUp({
+      const { error: signUpError } = await supabase.auth.signUp({
         email,
         password,
       });
 
       if (signUpError) throw new Error(signUpError.message);
 
-      setSuccess(
-        data.session
-          ? 'Account created successfully.'
-          : 'Account created. Check your email to confirm your account.',
-      );
+      navigateTo('/login?signup=success');
     } catch (submissionError) {
       setError(
         submissionError instanceof Error
@@ -68,7 +63,7 @@ function SignupTestPage() {
           <input
             id="signup-email"
             name="email"
-            type="text"
+            type="email"
             autoComplete="email"
             value={email}
             onChange={(event) => setEmail(event.target.value)}
@@ -110,9 +105,9 @@ function SignupTestPage() {
         {error && (
           <p className="login-test-message error" role="alert">{error}</p>
         )}
-        {success && (
-          <p className="login-test-message success" role="status">{success}</p>
-        )}
+        <p>
+          Already have an account? <a href="/login">Sign in</a>
+        </p>
       </section>
     </main>
   );

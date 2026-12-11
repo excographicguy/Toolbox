@@ -1,9 +1,13 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, expect, test, vi } from 'vitest';
 import SignupTestPage from './SignupTestPage';
 
 const authMocks = vi.hoisted(() => ({
   signUp: vi.fn(),
+}));
+
+const navigationMocks = vi.hoisted(() => ({
+  navigateTo: vi.fn(),
 }));
 
 vi.mock('../supabaseClient', () => ({
@@ -12,13 +16,16 @@ vi.mock('../supabaseClient', () => ({
   },
 }));
 
+vi.mock('../navigation', () => navigationMocks);
+
 beforeEach(() => {
   authMocks.signUp.mockReset();
+  navigationMocks.navigateTo.mockReset();
 });
 
 test('creates an account with matching passwords', async () => {
   authMocks.signUp.mockResolvedValue({
-    data: { session: { access_token: 'test-token' } },
+    data: { session: null },
     error: null,
   });
   render(<SignupTestPage />);
@@ -34,14 +41,13 @@ test('creates an account with matching passwords', async () => {
   });
   fireEvent.click(screen.getByRole('button', { name: /sign up/i }));
 
-  await screen.findByRole('status');
+  await waitFor(() => {
+    expect(navigationMocks.navigateTo).toHaveBeenCalledWith('/login?signup=success');
+  });
   expect(authMocks.signUp).toHaveBeenCalledWith({
     email: 'new@example.com',
     password: 'password123',
   });
-  expect(screen.getByRole('status').textContent).toContain(
-    'Account created successfully.',
-  );
 });
 
 test('shows an error when passwords do not match', () => {
@@ -62,4 +68,5 @@ test('shows an error when passwords do not match', () => {
     'Passwords do not match.',
   );
   expect(authMocks.signUp).not.toHaveBeenCalled();
+  expect(navigationMocks.navigateTo).not.toHaveBeenCalled();
 });
