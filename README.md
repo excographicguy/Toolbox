@@ -68,3 +68,16 @@ This section has moved here: [https://vitejs.dev/guide/build.html](https://vitej
 ### Troubleshooting
 
 This section has moved here: [https://vitejs.dev/guide/troubleshooting.html](https://vitejs.dev/guide/troubleshooting.html)
+
+## Supabase setup
+
+Supabase credentials are not committed to this repository. Each developer must
+create a local `.env.local` file from `.env.example` and fill in the project's
+URL and anon/publishable key from the Supabase dashboard's API settings. Keep
+the `service_role` key private; it must never be used in this frontend app.
+
+After creating or changing `.env.local`, restart the Vite development server.
+For a deployed site, add the same `VITE_SUPABASE_URL` and
+`VITE_SUPABASE_ANON_KEY` values to the hosting provider's environment settings
+and redeploy. Each person must also have an account in the Supabase project
+(they can use the app's sign-up page if sign-ups are enabled).
