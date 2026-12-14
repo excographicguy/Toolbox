@@ -8,15 +8,14 @@ import {
 import { navigateTo } from '../navigation';
 
 const availableTags = [
-  'Tutorial',
   'Coding',
-  'Joke',
-  'Experimental',
-  'Technical',
-  'Cat',
-  'Graphic Design',
-  'Music',
   'Drawing',
+  'Experimental',
+  'Graphic Design',
+  'Joke',
+  'Music',
+  'Technical',
+  'Tutorial',
 ];
 
 function FormTestPage() {
