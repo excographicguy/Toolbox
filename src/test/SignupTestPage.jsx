@@ -41,7 +41,7 @@ function SignupTestPage() {
 
       if (signUpError) throw new Error(signUpError.message);
 
-      navigateTo('/login?signup=success');
+      navigateTo('/?signup=success');
     } catch (submissionError) {
       setError(
         submissionError instanceof Error
