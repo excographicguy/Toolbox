@@ -60,7 +60,8 @@ function fillAndSubmitForm() {
   fireEvent.change(screen.getByLabelText(/resource url/i), {
     target: { value: 'https://example.com/resource' },
   });
-  fireEvent.click(screen.getByLabelText('Placeholder tag 1'));
+  fireEvent.click(screen.getByLabelText('Technical'));
+  fireEvent.click(screen.getByLabelText('Coding'));
   fireEvent.change(screen.getByLabelText(/drop an image here/i), {
     target: { files: [image] },
   });
@@ -79,7 +80,7 @@ test('creates a schema-compatible resource and redirects after upload', async ()
     description: 'A resource for testing',
     image_path: `${supabaseMocks.resourceId}/image.png`,
     url: 'https://example.com/resource',
-    tags: ['Placeholder tag 1'],
+    tags: ['Coding', 'Technical'],
   });
   expect(uploadResourceImage).toHaveBeenCalledWith(
     image,

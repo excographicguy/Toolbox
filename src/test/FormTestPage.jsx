@@ -71,7 +71,7 @@ function FormTestPage() {
         description,
         image_path: resourceImagePath,
         url,
-        tags: selectedTags,
+        tags: [...selectedTags].sort((left, right) => left.localeCompare(right)),
       });
 
       if (insertError) throw new Error(insertError.message);

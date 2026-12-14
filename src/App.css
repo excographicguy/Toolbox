@@ -33,7 +33,7 @@
 }
 
 .content {
-  margin-left: 90px;
+  margin-left: 80px;
   margin-right: auto;
   width: 100%;
 }
@@ -52,12 +52,6 @@
   filter: brightness(0) saturate(100%) invert(60%) sepia(80%) saturate(500%) hue-rotate(180deg);
 }
 .gearIcon:hover {
-  filter: brightness(0) saturate(100%) invert(60%) sepia(80%) saturate(500%) hue-rotate(180deg);
-}
-.iconPlus:hover {
-  filter: brightness(0) saturate(100%) invert(60%) sepia(80%) saturate(500%) hue-rotate(180deg);
-}
-.iconUser:hover {
   filter: brightness(0) saturate(100%) invert(60%) sepia(80%) saturate(500%) hue-rotate(180deg);
 }
 
@@ -149,7 +143,7 @@
   flex-shrink: 0;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
+  justify-content: flex-start;
   column-gap: 1px;
   position: fixed;
   top: 0;
@@ -157,7 +151,10 @@
   height: 100vh;
   width: 80px;
   gap: 10px;
-  justify-content: space-between;
+}
+
+.navBar > a:last-child {
+  margin-top: auto;
 }
 
 .tabIcons{
@@ -169,6 +166,7 @@
   background-color: var(--navbar);
   width: 80px;
   gap: 30px;
+  margin-top: 10px;
 }
 
 .spaceTest {
@@ -206,26 +204,6 @@ h1 {
 .plusIcon{
   width:50px;
   height:50px;
-}
-
-.iconUser {
-  width: 35px;
-  height: 35px;
-  margin-left: auto;
-  margin-right: auto;
-  filter: brightness(0) saturate(50%)
-          invert(82%) sepia(35%) saturate(200%)
-          hue-rotate(150deg);
-}
-
-.iconPlus {
-  width: 50px;
-  height: 50px;
-  margin-left: auto;
-  margin-right: auto;
-  filter: brightness(0) saturate(50%)
-          invert(82%) sepia(35%) saturate(200%)
-          hue-rotate(150deg);
 }
 
 .titleCards {
@@ -271,6 +249,31 @@ h1 {
   margin-bottom: 8px;
   color: var(--accent);
   font-size: 0.875rem;
+}
+
+.resource-card-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+  margin-bottom: 0;
+  padding: 8px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background-color: var(--card-image);
+  list-style: none;
+}
+
+.resource-card-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--background);
+  color: var(--text-primary);
+  font-size: 0.8rem;
+  line-height: 1.2;
 }
 
 .resource-card-image-frame {

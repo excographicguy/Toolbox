@@ -127,7 +127,6 @@ function ProfileSettingsPage() {
 
 function App() {
   const [resources, setResources] = useState([]);
-  const [profileFavorites, setProfileFavorites] = useState([]);
   const [error, setError] = useState('');
   useEffect(() => {
     async function loadResources() {
@@ -153,28 +152,6 @@ function App() {
 
     loadResources();
   }, []);
-  // useEffect(() => {
-  //   async function loadProfileFavorites() {
-  //     if (!supabase) {
-  //       setError('Supabase is not configured.');
-  //       return;
-  //     }
-
-  //     const { data, error } = await supabase
-  //       .from('profile_favorites')
-  //       .select('profile_id, resource_id, created_at')
-  //       .order('created_at', { ascending: false });
-
-  //     if (error) {
-  //       setError(error.message);
-  //       return;
-  //     }
-
-  //     setProfileFavorites(data);
-  //   }
-
-  //   loadProfileFavorites();
-  // }, []);
   var card = (
     <div className="card">
       <div className="cardBackground">
@@ -203,31 +180,20 @@ function App() {
               Uploaded by {resource.uploader?.display_name || 'Community member'}
             </p>
             <p>{resource.description}</p>
+            {Array.isArray(resource.tags) && resource.tags.length > 0 && (
+              <ul className="resource-card-tags" aria-label="Tags">
+                {resource.tags.map((tag, index) => (
+                  <li className="resource-card-tag" key={`${tag}-${index}`}>
+                    {tag}
+                  </li>
+                ))}
+              </ul>
+            )}
           </a>
         );
       })}
     </div>
   );
-  // var favTitleCardRow = (
-  //   <div className="resource-grid">
-  //     {error && <p role="alert">{error}</p>}
-  //     {profileFavorites.map((fav) => {
-  //       const imageUrl = supabase.storage
-  //         .from('resource-images')
-  //         .getPublicUrl(fav.image_path).data.publicUrl;
-
-  //       return (
-  //         <a className="card" key={fav.id} href={fav.url}>
-  //           <div className="resource-card-image-frame">
-  //             <img src={imageUrl} alt={`${fav.name} preview`} />
-  //           </div>
-  //           <h2>{fav.name}</h2>
-  //           <p>{fav.description}</p>
-  //         </a>
-  //       );
-  //     })}
-  //   </div>
-  // );
   var navBar = (
     <div className="navBar">
       <img className="mainIcon" src="/icons/toolboxlogo.png" alt="logo" />
@@ -238,11 +204,11 @@ function App() {
         <a href="/favorites">
           <img className="icon" src="/icons/heart.svg" alt="favorites" />
         </a>
-        <a href="/login">
-          <img className="iconUser" src="/icons/person.svg" alt="user" />
+        <a href="/form-test">
+          <img className="plusIcon" src="/icons/plus.svg" alt="submit resource" />
         </a>
-        <a href="/add">
-          <img className="iconPlus" src="/icons/plus.svg" alt="add" />
+        <a href="/login">
+          <img className="icon" src="/icons/person.svg" alt="login" />
         </a>
       </div>
       <a href="/settings">
@@ -270,6 +236,7 @@ function App() {
     <div className="App">
       {navBar}
     </div>
+
   );
 
   var settingsPage = (
@@ -285,7 +252,7 @@ function App() {
 
   );
 
-  if (window.location.pathname === '/add') {
+  if (window.location.pathname === '/form-test') {
     return (
       <>
         <AuthStatus />
