@@ -285,7 +285,7 @@ function App() {
 
   );
 
-  if (window.location.pathname === '/form-test') {
+  if (window.location.pathname === '/add') {
     return (
       <>
         <AuthStatus />
