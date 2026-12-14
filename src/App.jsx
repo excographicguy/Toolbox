@@ -1,11 +1,14 @@
 import './App.css';
 import AuthStatus from './AuthStatus';
-import FormTestPage from './test/FormTestPage';
-import LoginTestPage from './test/LoginTestPage';
-import SignupTestPage from './test/SignupTestPage';
+import FormTestPage from './pages/FormPage';
+import LoginTestPage from './pages/LoginPage';
+import SignupTestPage from './pages/SignupPage';
 import { useEffect, useState } from 'react';
 import { supabase } from './supabaseClient';
 
+/**
+ * settings page section where a signed-in user can edit their display name shown on the resource cards they submit.
+ */
 function ProfileSettingsPage() {
   const [displayName, setDisplayName] = useState('');
   const [userId, setUserId] = useState('');
@@ -14,7 +17,9 @@ function ProfileSettingsPage() {
   const [error, setError] = useState('');
   const [message, setMessage] = useState('');
 
+  // Load the current user's profile once, when the page mounts
   useEffect(() => {
+    // Guards against setting state after unmount (e.g. user navigates away mid-request)
     let isMounted = true;
 
     async function loadProfile() {
@@ -23,10 +28,12 @@ function ProfileSettingsPage() {
           throw new Error('Supabase is not configured.');
         }
 
+        // Ask Supabase Auth who is currently signed in
         const { data: { user }, error: userError } = await supabase.auth.getUser();
         if (userError) throw new Error(userError.message);
         if (!user) throw new Error('Sign in to manage your public display name.');
 
+        // Fetch only the display name from the user's row in `profiles`
         const { data, error: profileError } = await supabase
           .from('profiles')
           .select('display_name')
@@ -40,6 +47,7 @@ function ProfileSettingsPage() {
         setDisplayName(data.display_name);
       } catch (loadError) {
         if (isMounted) {
+          // Normalize to a string so the UI always has something readable to show
           setError(
             loadError instanceof Error
               ? loadError.message
@@ -52,16 +60,19 @@ function ProfileSettingsPage() {
     }
 
     loadProfile();
+    // Cleanup: mark unmounted so pending async work doesn't update state
     return () => {
       isMounted = false;
     };
   }, []);
 
+  // Validate and save the new display name
   async function handleSubmit(event) {
     event.preventDefault();
     setError('');
     setMessage('');
 
+    // Client-side validation
     const trimmedDisplayName = displayName.trim();
     if (!trimmedDisplayName || trimmedDisplayName.length > 40) {
       setError('Enter a display name between 1 and 40 characters.');
@@ -72,7 +83,7 @@ function ProfileSettingsPage() {
       return;
     }
 
-    setIsSaving(true);
+    setIsSaving(true); // disables the button to prevent double submits
     try {
       const { error: updateError } = await supabase
         .from('profiles')
@@ -98,6 +109,7 @@ function ProfileSettingsPage() {
     <section className="profile-settings" aria-labelledby="profile-settings-title">
       <h1 id="profile-settings-title">Public profile</h1>
       <p>This name appears on cards for resources you submit. Your email stays private.</p>
+      {/* Three states: loading -> signed-in form -> signed-out/error message */}
       {isLoading ? (
         <p role="status">Loading your profile...</p>
       ) : userId ? (
@@ -115,19 +127,27 @@ function ProfileSettingsPage() {
           <button type="submit" disabled={isSaving}>
             {isSaving ? 'Saving...' : 'Save display name'}
           </button>
+          {/* role="alert" / "status" lets screen readers announce feedback */}
           {error && <p role="alert">{error}</p>}
           {message && <p role="status">{message}</p>}
         </form>
       ) : (
+        // No userId: either not signed in or load failed; error explains which
         <p role="alert">{error}</p>
       )}
     </section>
   );
 }
 
+/**
+ * Root component. Handles simple pathname-based routing (no router library)
+ * and renders the resource gallery, nav bar, and page shells.
+ */
 function App() {
   const [resources, setResources] = useState([]);
   const [error, setError] = useState('');
+
+  // Fetch all resources once on mount, newest first
   useEffect(() => {
     async function loadResources() {
       if (!supabase) {
@@ -137,6 +157,9 @@ function App() {
 
       const { data, error } = await supabase
         .from('resources')
+        // `uploader:profiles!resources_creator_id_fkey(...)` joins the profiles
+        // table via the creator_id foreign key and aliases it as `uploader`,
+        // so we can show who submitted each resource
         .select(
           'id, name, description, image_path, url, tags, created_at, uploader:profiles!resources_creator_id_fkey(display_name)',
         )
@@ -152,20 +175,22 @@ function App() {
 
     loadResources();
   }, []);
-  var card = (
-    <div className="card">
-      <div className="cardBackground">
-        <div className="cardBackground">
-          <div className="cardImage"></div>
-          <p>application name</p>
-        </div>
-      </div>
-    </div>
-  );
+  
+  // var card = (
+  //   <div className="card">
+  //       <div className="cardBackground">
+  //         <div className="cardImage"></div>
+  //         <p>application name</p>
+  //       </div>
+  //   </div>
+  // );
+
+  // Grid of resource cards; each card links out to the resource's URL
   var titleCardRow = (
     <div className="resource-grid">
       {error && <p role="alert">{error}</p>}
       {resources.map((resource) => {
+        // Build the public url for the image stored in the Supabase storage bucket
         const imageUrl = supabase.storage
           .from('resource-images')
           .getPublicUrl(resource.image_path).data.publicUrl;
@@ -176,13 +201,16 @@ function App() {
               <img src={imageUrl} alt={`${resource.name} preview`} />
             </div>
             <h2>{resource.name}</h2>
+            {/* Falls back to a default label if the uploader has no profile name */}
             <p className="resource-card-uploader">
               Uploaded by {resource.uploader?.display_name || 'Community member'}
             </p>
             <p>{resource.description}</p>
+            {/* Only render the tag list if tags is a non-empty array */}
             {Array.isArray(resource.tags) && resource.tags.length > 0 && (
               <ul className="resource-card-tags" aria-label="Tags">
                 {resource.tags.map((tag, index) => (
+                  // Index is included in the key in case a tag is duplicated
                   <li className="resource-card-tag" key={`${tag}-${index}`}>
                     {tag}
                   </li>
@@ -194,6 +222,8 @@ function App() {
       })}
     </div>
   );
+
+  // Top navigation: logo, main tabs, and settings gear
   var navBar = (
     <div className="navBar">
       <img className="mainIcon" src="/icons/toolboxlogo.png" alt="logo" />
@@ -204,7 +234,7 @@ function App() {
         <a href="/favorites">
           <img className="icon" src="/icons/heart.svg" alt="favorites" />
         </a>
-        <a href="/form-test">
+        <a href="/form">
           <img className="plusIcon" src="/icons/plus.svg" alt="submit resource" />
         </a>
         <a href="/login">
@@ -217,6 +247,9 @@ function App() {
     </div>
   )
 
+  // --- Page layouts (assembled from the pieces above) ---
+
+  // Home: auth status, nav, and the resource grid
   var mainPage = (
     <div className="App">
       <AuthStatus />
@@ -232,6 +265,7 @@ function App() {
     </div>
   );
 
+  // Favorites: placeholder, only the nav bar for now
   var favoritesPage = (
     <div className="App">
       {navBar}
@@ -239,6 +273,7 @@ function App() {
 
   );
 
+  // Settings: hosts the profile/display-name editor
   var settingsPage = (
     <div className="App">
       <AuthStatus />
@@ -252,7 +287,8 @@ function App() {
 
   );
 
-  if (window.location.pathname === '/form-test') {
+  // --- Manual routing based on the current URL path ---
+  if (window.location.pathname === '/form') {
     return (
       <>
         <AuthStatus />
@@ -260,6 +296,7 @@ function App() {
       </>
     );
   }
+  // '/login-test' and '/signup-test' are kept as aliases for the test pages
   if (window.location.pathname === '/login' || window.location.pathname === '/login-test') {
     return (
       <>

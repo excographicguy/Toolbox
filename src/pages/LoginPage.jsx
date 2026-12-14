@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import './AuthTest.css';
 import { navigateTo } from '../navigation';
 import { supabase } from '../supabaseClient';
 
@@ -43,17 +42,16 @@ function LoginTestPage() {
   }
 
   return (
-    <main className="login-test-page">
-      <section className="login-test-shell" aria-labelledby="login-test-title">
-        <a className="login-test-back" href="/">Back to home</a>
+    <main className="login-page">
+      <section className="login-shell" aria-labelledby="login-title">
+        <a className="login-back" href="/">Back to home</a>
 
-        <header className="login-test-header">
-          <div className="login-test-mark" aria-hidden="true">T</div>
-          <h1 id="login-test-title">Welcome back</h1>
+        <header className="login-header">
+          <h1 id="login-title" className="login-title">Welcome back</h1>
           <p>Sign in to continue to your Toolbox account.</p>
         </header>
 
-        <form className="login-test-form" onSubmit={handleSubmit}>
+        <form className="login-form" onSubmit={handleSubmit}>
           <label htmlFor="login-email">Email</label>
           <input
             id="login-email"
@@ -78,18 +76,18 @@ function LoginTestPage() {
             required
           />
 
-          <button className="login-test-submit" type="submit" disabled={isSubmitting}>
+          <button className="login-submit" type="submit" disabled={isSubmitting}>
             {isSubmitting ? 'Signing in...' : 'Sign in'}
           </button>
         </form>
 
         {signupWasSuccessful && (
-          <p className="login-test-message success" role="status">
+          <p className="login-message success" role="status">
             Account created. If email confirmation is enabled, confirm your email before signing in.
           </p>
         )}
         {error && (
-          <p className="login-test-message error" role="alert">{error}</p>
+          <p className="login-message error" role="alert">{error}</p>
         )}
         <p>
           Don&apos;t have an account? <a href="/signup">Sign up</a>

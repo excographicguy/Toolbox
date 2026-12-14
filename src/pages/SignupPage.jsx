@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import './AuthTest.css';
 import { navigateTo } from '../navigation';
 import { supabase } from '../supabaseClient';
 
@@ -54,17 +53,16 @@ function SignupTestPage() {
   }
 
   return (
-    <main className="login-test-page">
-      <section className="login-test-shell" aria-labelledby="signup-test-title">
-        <a className="login-test-back" href="/">Back to home</a>
+    <main className="login-page">
+      <section className="login-shell" aria-labelledby="signup-title">
+        <a className="login-back" href="/">Back to home</a>
 
-        <header className="login-test-header">
-          <div className="login-test-mark" aria-hidden="true">T</div>
-          <h1 id="signup-test-title">Create account</h1>
+        <header className="login-header">
+          <h1 id="signup-title" className="signup-title">Create account</h1>
           <p>Sign up to start using your Toolbox account.</p>
         </header>
 
-        <form className="login-test-form" onSubmit={submitSignup}>
+        <form className="login-form" onSubmit={submitSignup}>
           <label htmlFor="signup-display-name">Public display name</label>
           <input
             id="signup-display-name"
@@ -115,13 +113,13 @@ function SignupTestPage() {
             required
           />
 
-          <button className="login-test-submit" type="submit" disabled={isSubmitting}>
+          <button className="login-submit" type="submit" disabled={isSubmitting}>
             {isSubmitting ? 'Creating account...' : 'Sign up'}
           </button>
         </form>
 
         {error && (
-          <p className="login-test-message error" role="alert">{error}</p>
+          <p className="login-message error" role="alert">{error}</p>
         )}
         <p>
           Already have an account? <a href="/login">Sign in</a>

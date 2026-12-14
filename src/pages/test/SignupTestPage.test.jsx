@@ -1,6 +1,6 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, expect, test, vi } from 'vitest';
-import SignupTestPage from './SignupTestPage';
+import SignupTestPage from '../SignupPage';
 
 const authMocks = vi.hoisted(() => ({
   signUp: vi.fn(),
@@ -10,13 +10,14 @@ const navigationMocks = vi.hoisted(() => ({
   navigateTo: vi.fn(),
 }));
 
-vi.mock('../supabaseClient', () => ({
+// Keep signup assertions isolated from the network and browser navigation.
+vi.mock('../../supabaseClient', () => ({
   supabase: {
     auth: authMocks,
   },
 }));
 
-vi.mock('../navigation', () => navigationMocks);
+vi.mock('../../navigation', () => navigationMocks);
 
 beforeEach(() => {
   authMocks.signUp.mockReset();
@@ -45,7 +46,7 @@ test('creates an account with matching passwords', async () => {
   fireEvent.click(screen.getByRole('button', { name: /sign up/i }));
 
   await waitFor(() => {
-    expect(navigationMocks.navigateTo).toHaveBeenCalledWith('/login?signup=success');
+    expect(navigationMocks.navigateTo).toHaveBeenCalledWith('/?signup=success');
   });
   expect(authMocks.signUp).toHaveBeenCalledWith({
     email: 'new@example.com',

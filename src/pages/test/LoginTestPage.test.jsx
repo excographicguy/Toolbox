@@ -1,6 +1,6 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, expect, test, vi } from 'vitest';
-import LoginTestPage from './LoginTestPage';
+import LoginTestPage from '../LoginPage';
 
 const authMocks = vi.hoisted(() => ({
   signInWithPassword: vi.fn(),
@@ -10,13 +10,14 @@ const navigationMocks = vi.hoisted(() => ({
   navigateTo: vi.fn(),
 }));
 
-vi.mock('../supabaseClient', () => ({
+// Replace auth and navigation calls with controllable test doubles.
+vi.mock('../../supabaseClient', () => ({
   supabase: {
     auth: authMocks,
   },
 }));
 
-vi.mock('../navigation', () => navigationMocks);
+vi.mock('../../navigation', () => navigationMocks);
 
 beforeEach(() => {
   window.history.replaceState({}, '', '/');

@@ -8,6 +8,7 @@ const authMocks = vi.hoisted(() => ({
   signOut: vi.fn(),
 }));
 
+// Keep auth state and sign-out tests independent of the live Supabase project.
 vi.mock('./supabaseClient', () => ({
   supabase: {
     auth: authMocks,

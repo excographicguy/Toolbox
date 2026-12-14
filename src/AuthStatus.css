@@ -90,12 +90,12 @@
     max-width: calc(100vw - 74px);
   }
 
-  .auth-status + .login-test-page,
+  .auth-status + .login-page,
   .auth-status + .resource-form-page {
     padding-top: 92px;
   }
 
-  .auth-status.is-collapsed + .login-test-page,
+  .auth-status.is-collapsed + .login-page,
   .auth-status.is-collapsed + .resource-form-page {
     padding-top: 18px;
   }

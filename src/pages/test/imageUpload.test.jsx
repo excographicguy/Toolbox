@@ -1,11 +1,11 @@
 import { useState } from 'react';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, expect, test, vi } from 'vitest';
-import ImageUploadBox from '../imageUpload';
+import ImageUploadBox from '../../imageUpload';
 import {
   createResourceImagePath,
   uploadResourceImage,
-} from '../uploadResourceImage';
+} from '../../uploadResourceImage';
 
 const storageMocks = vi.hoisted(() => ({
   from: vi.fn(),
@@ -13,7 +13,8 @@ const storageMocks = vi.hoisted(() => ({
   getPublicUrl: vi.fn(),
 }));
 
-vi.mock('../supabaseClient', () => ({
+// Stub Storage so previews and uploads can be tested without network access.
+vi.mock('../../supabaseClient', () => ({
   supabase: {
     storage: {
       from: storageMocks.from.mockImplementation(() => ({

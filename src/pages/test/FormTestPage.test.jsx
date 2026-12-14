@@ -1,7 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { beforeEach, expect, test, vi } from 'vitest';
-import FormTestPage from './FormTestPage';
-import { uploadResourceImage } from '../uploadResourceImage';
+import FormTestPage from '../FormPage';
+import { uploadResourceImage } from '../../uploadResourceImage';
 
 const supabaseMocks = vi.hoisted(() => ({
   getUser: vi.fn(),
@@ -15,19 +15,19 @@ const navigationMocks = vi.hoisted(() => ({
   navigateTo: vi.fn(),
 }));
 
-vi.mock('../supabaseClient', () => ({
+vi.mock('../../supabaseClient', () => ({
   supabase: {
     auth: { getUser: supabaseMocks.getUser },
     from: supabaseMocks.from,
   },
 }));
 
-vi.mock('../uploadResourceImage', () => ({
+vi.mock('../../uploadResourceImage', () => ({
   createResourceImagePath: vi.fn(() => `${supabaseMocks.resourceId}/image.png`),
   uploadResourceImage: vi.fn(),
 }));
 
-vi.mock('../navigation', () => navigationMocks);
+vi.mock('../../navigation', () => navigationMocks);
 
 beforeEach(() => {
   navigationMocks.navigateTo.mockReset();
@@ -50,6 +50,7 @@ beforeEach(() => {
 });
 
 function fillAndSubmitForm() {
+  // Select tags out of order so the saved order can be verified.
   const image = new File(['image data'], 'photo.png', { type: 'image/png' });
   fireEvent.change(screen.getByLabelText(/resource name/i), {
     target: { value: 'Test resource' },

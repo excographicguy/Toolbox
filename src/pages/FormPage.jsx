@@ -6,7 +6,6 @@ import {
   uploadResourceImage,
 } from '../uploadResourceImage';
 import { navigateTo } from '../navigation';
-import './AuthTest.css';
 
 const availableTags = [
   'Tutorial',
