@@ -8,6 +8,7 @@ import { supabase } from './supabaseClient';
 
 function App() {
   const [resources, setResources] = useState([]);
+  const [profileFavorites, setProfileFavorites] = useState([]);
   const [error, setError] = useState('');
   useEffect(() => {
     async function loadResources() {
@@ -30,6 +31,28 @@ function App() {
     }
 
     loadResources();
+  }, []);
+  useEffect(() => {
+    async function loadProfileFavorites() {
+      if (!supabase) {
+        setError('Supabase is not configured.');
+        return;
+      }
+
+      const { data, error } = await supabase
+        .from('profile_favorites')
+        .select('profile_id, resource_id, created_at')
+        .order('created_at', { ascending: false });
+
+      if (error) {
+        setError(error.message);
+        return;
+      }
+
+      setProfileFavorites(data);
+    }
+
+    loadProfileFavorites();
   }, []);
   var card = (
     <div className="card">
@@ -61,6 +84,26 @@ function App() {
       })}
     </div>
   );
+  var favTitleCardRow = (
+    <div className="resource-grid">
+      {error && <p role="alert">{error}</p>}
+      {profileFavorites.map((fav) => {
+        const imageUrl = supabase.storage
+          .from('resource-images')
+          .getPublicUrl(fav.image_path).data.publicUrl;
+
+        return (
+          <a className="card" key={fav.id} href={fav.url}>
+            <div className="resource-card-image-frame">
+              <img src={imageUrl} alt={`${fav.name} preview`} />
+            </div>
+            <h2>{fav.name}</h2>
+            <p>{fav.description}</p>
+          </a>
+        );
+      })}
+    </div>
+  );
   var navBar = (
     <div className="navBar">
       <img className="mainIcon" src="/icons/toolboxlogo.png" alt="logo" />
@@ -70,6 +113,12 @@ function App() {
         </a>
         <a href="/favorites">
           <img className="icon" src="/icons/heart.svg" alt="heart" />
+        </a>
+        <a href="/login">
+          <img className="iconUser" src="/icons/person.svg" alt="user" />
+        </a>
+        <a href="/add">
+          <img className="iconPlus" src="/icons/plus.svg" alt="add" />
         </a>
       </div>
       <a href="/settings">
@@ -106,8 +155,16 @@ function App() {
   var favoritesPage = (
     <div className="App">
       {navBar}
-    </div>
 
+      <div className="content">
+        <div className="content2">
+
+          <div className="titleCards">
+            {favTitleCardRow3}
+          </div>
+        </div>
+      </div>
+    </div>
   );
 
   var settingsPage = (
